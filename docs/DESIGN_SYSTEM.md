@@ -17,6 +17,8 @@
 
 Use **shadcn/ui** components stored locally in `src/components/ui/`. Prefer the stable Base UI primitive base for a new project. Keep the chosen base consistent; do not mix Base UI and Radix implementations without explicit approval.
 
+**Chosen setup (D-013):** shadcn style `base-nova`, Base UI primitives via the stable `@base-ui/react` package (not the `@base-ui/react` release candidate line), base color `neutral`, CSS variables enabled, RSC enabled. Do not use `@base-ui-components/react` (RC).
+
 Required component families (add only when a page needs them):
 - Button, Badge, Card, Separator, Skeleton.
 - Input, Textarea, Label, Select, Checkbox, Switch.
@@ -64,16 +66,20 @@ Use status colors with text labels and/or icons. Do not use color alone.
 | Meaning | Foreground | Soft background |
 |---|---|---|
 | Critical | `#B42318` | `#FEE4E2` |
-| Warning | `#9A6700` | `#FFF4CC` |
+| Warning | `#8A5A00` | `#FFF4CC` |
 | Success | `#067647` | `#D1FADF` |
 | Informational | `#175CD3` | `#D1E9FF` |
 | Neutral | `#475467` | `#EAECF0` |
 
 Check contrast in actual component combinations. Adjust tokens if contrast fails; record the change.
 
+**Contrast correction (Increment 1A):** the warning foreground was `#9A6700`, which is 4.42:1 on the `#FFF4CC` soft background — below WCAG AA 4.5:1 for normal text. It was changed to `#8A5A00` (5.38:1). All status foreground/soft-background pairs and foreground/card pairs were verified at ≥4.5:1.
+
 ### Dark mode
 
 Dark mode is not MVP unless approved. If introduced later, define a complete semantic token set rather than applying a generic inversion.
+
+The MVP ships a single light theme. There is no `prefers-color-scheme` auto-dark block; adding one would bypass the approved token set.
 
 ## 4. Typography
 
@@ -156,7 +162,9 @@ Forms:
 - Shared product components: `src/components/shared/*` (only genuinely cross-feature).
 - Feature components: `src/features/<feature>/components/*`.
 - Variants should be explicit and typed.
-- Use `cn()` for class composition.
+- Use `cn()` for class composition. `cn` comes from the `cn` package and is re-exported from `@/lib/utils`; generated Base UI components import it directly from `cn`. Do not introduce `clsx` or `tailwind-merge`.
+- Use semantic tokens (`bg-background`, `text-muted-foreground`, `ring-ring`, `bg-status-critical-soft`) rather than raw hex values or Tailwind palette colors in components.
+- Token names follow the `--color-<semantic>` convention mapped in `globals.css`; status colors use `--color-status-<name>` and `--color-status-<name>-soft`.
 - Do not fork a component to change one class; use supported variants or a documented wrapper.
 - If generated shadcn source needs edits, keep changes minimal and reviewable.
 - Prefer composition over giant `DataTable` components with dozens of booleans.

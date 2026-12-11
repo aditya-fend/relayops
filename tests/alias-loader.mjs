@@ -1,0 +1,14 @@
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import fs from 'node:fs';
+const root = process.cwd();
+export async function resolve(specifier, context, nextResolve) {
+  if (specifier.startsWith('@/')) {
+    const base = path.join(root, 'src', specifier.slice(2));
+    const candidates = [base, base + '.ts', base + '.tsx', path.join(base, 'index.ts')];
+    for (const c of candidates) {
+      if (fs.existsSync(c)) return nextResolve(pathToFileURL(c).href, context);
+    }
+  }
+  return nextResolve(specifier, context);
+}
